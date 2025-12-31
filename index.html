@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>سال نو مبارک</title>
+  <style>
+    :root{
+      --bg1:#070712; --bg2:#030308;
+      --card: rgba(255,255,255,.05);
+      --border: rgba(255,255,255,.10);
+      --text:#f4f4f7;
+      --muted: rgba(255,255,255,.68);
+    }
+    html,body{height:100%}
+    body{
+      margin:0; overflow:hidden; color:var(--text);
+      font-family: ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial;
+      background:
+        radial-gradient(700px 500px at 20% 10%, rgba(220,40,60,.18), transparent 60%),
+        radial-gradient(700px 500px at 80% 15%, rgba(40,200,120,.14), transparent 60%),
+        radial-gradient(circle at 35% 15%, #1a1f3a, transparent 55%),
+        radial-gradient(circle at 70% 35%, #0b0b16, transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+    canvas{position:fixed; inset:0; width:100%; height:100%;}
+    .wrap{
+      position:relative; min-height:100%;
+      display:grid; place-items:start center;
+      padding:22px;
+    }
+    .card{
+      margin-top: 9vh; /* متن بالاتر */
+      padding:54px 44px;
+      border-radius:28px;
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      box-shadow: 0 30px 90px rgba(0,0,0,.78);
+      backdrop-filter: blur(14px);
+      max-width: 560px;
+      text-align:center;
+    }
+    .year{
+      letter-spacing:7px; font-size:.72rem; opacity:.55; margin:0 0 16px 0;
+    }
+    .title{
+      margin:0 0 18px 0;
+      font-family: ui-serif, Georgia, "Times New Roman", serif;
+      font-size:3.05rem; line-height:1.05; font-weight:800;
+      letter-spacing:.5px;
+      text-shadow: 0 10px 30px rgba(0,0,0,.45);
+    }
+    .wish{
+      margin:0 0 22px 0;
+      font-size:1.22rem; font-weight:650; letter-spacing:.3px;
+    }
+    .line{
+      height:1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+      margin:22px 0;
+    }
+    .from{margin:0; font-size:.95rem; opacity:.72;}
+    .tiny{
+      margin-top:14px; font-size:.78rem; opacity:.50;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <canvas id="snow"></canvas>
+
+  <div class="wrap">
+    <div class="card">
+      <p class="year">2026</p>
+      <h1 class="title">سال نو مبارک</h1>
+      <p class="wish">😁آرامش،موفقیت،سلامتی،پول‌زیاد</p>
+      <div class="line"></div>
+      <p class="from">از طرف AмÎη.m2</p>
+      <p class="tiny">🎄✨</p>
+    </div>
+  </div>
+
+  <script>
+    // Fireworks (colorful)
+    (() => {
+      const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
+      let W,H,d = Math.min(2, devicePixelRatio || 1);
+      const rnd = (a,b)=>a+Math.random()*(b-a);
+      const P = [];
+      const pal = [[45,95,65],[200,95,65],[300,95,70],[140,95,60],[15,95,65],[330,95,70],[210,95,70]];
+
+      function resize(){
+        W=innerWidth; H=innerHeight;
+        cv.width=W*d; cv.height=H*d;
+        ctx.setTransform(d,0,0,d,0,0);
+      }
+      addEventListener('resize', resize); resize();
+
+      function burst(x,y,pow){
+        const c = pal[(Math.random()*pal.length)|0];
+        const n = (rnd(70,120)|0);
+        for(let i=0;i<n;i++){
+          const a=rnd(0,Math.PI*2), s=rnd(1.7,5.6)*pow;
+          P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(70,130),t:0,h:c[0],s:c[1],l:c[2],r:rnd(1.4,3.0)});
+        }
+      }
+      function triple(x,y){
+        burst(x,y,rnd(1.0,1.45));
+        setTimeout(()=>burst(x+rnd(-90,90),y+rnd(-55,55),rnd(.9,1.35)),160);
+        setTimeout(()=>burst(x+rnd(-120,120),y+rnd(-75,75),rnd(.9,1.35)),340);
+      }
+      function auto(){
+        triple(rnd(W*.14,W*.86), rnd(H*.12,H*.55));
+        setTimeout(auto, rnd(240,420));
+      }
+      auto();
+
+      function tick(){
+        ctx.fillStyle='rgba(3,3,8,.22)';
+        ctx.fillRect(0,0,W,H);
+        for(let i=P.length-1;i>=0;i--){
+          const p=P[i];
+          p.t++; p.x+=p.vx; p.y+=p.vy;
+          p.vx*=.985; p.vy=(p.vy+.055)*.985;
+          const a=Math.max(0,1-p.t/p.life);
+          ctx.beginPath();
+          ctx.fillStyle=`hsla(${p.h},${p.s}%,${p.l}%,${a})`;
+          ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+          ctx.fill();
+          if(p.t>=p.life||p.y>H+50||p.x<-50||p.x>W+50) P.splice(i,1);
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    // Snow (Christmas vibe, subtle)
+    (() => {
+      const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
+      let W,H,d=Math.min(2, devicePixelRatio||1);
+      const flakes = [];
+      const rnd=(a,b)=>a+Math.random()*(b-a);
+
+      function resize(){
+        W=innerWidth; H=innerHeight;
+        cv.width=W*d; cv.height=H*d;
+        ctx.setTransform(d,0,0,d,0,0);
+        flakes.length=0;
+        const count = Math.floor(Math.min(220, Math.max(120, W/6)));
+        for(let i=0;i<count;i++){
+          flakes.push({x:rnd(0,W), y:rnd(0,H), r:rnd(0.6,1.8), vy:rnd(0.25,0.9), vx:rnd(-0.25,0.25), a:rnd(0.25,0.7)});
+        }
+      }
+      addEventListener('resize', resize); resize();
+
+      function tick(){
+        ctx.clearRect(0,0,W,H);
+        for(const f of flakes){
+          f.y += f.vy; f.x += f.vx;
+          if(f.y>H+10){ f.y=-10; f.x=rnd(0,W); }
+          if(f.x<-10) f.x=W+10;
+          if(f.x>W+10) f.x=-10;
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(255,255,255,${f.a})`;
+          ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+  </script>
+</body>
+</html>
